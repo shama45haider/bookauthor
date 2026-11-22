@@ -101,6 +101,34 @@
     if (!watched.length) buybar.classList.add('show');
   }
 
+  // Teachings: a video loads only when it is played, and an article linked from
+  // elsewhere (teachings/#its-name) opens on arrival
+  document.querySelectorAll('.video-play').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var frame = document.createElement('div');
+      frame.className = 'video-frame';
+      var f = document.createElement('iframe');
+      f.src = btn.dataset.embed;
+      f.title = btn.getAttribute('aria-label').replace(/^Play the video: /, '');
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      frame.appendChild(f);
+      btn.replaceWith(frame);
+      f.focus();
+    });
+  });
+  var openFromHash = function () {
+    var id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+    var el = id && document.getElementById(id);
+    if (!el || !el.classList.contains('teaching')) return;
+    var d = el.querySelector('details');
+    if (d) d.open = true;
+    el.scrollIntoView({ block: 'start' });
+  };
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+
   // Copy link
   var copy = document.getElementById('copy-link');
   if (copy) {

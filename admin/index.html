@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Website Manager &lsaquo; Successful Marriage</title>
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin.js" defer></script>
+</head>
+<body>
+
+<!-- ============ LOG IN ============ -->
+<div id="login" class="login" hidden>
+  <div id="login-wrap">
+    <h1 id="login-logo">
+      <img src="../images/successful-marriage-book-cover-760.jpg" width="72" height="106" alt="">
+      <span>Successful Marriage</span>
+    </h1>
+    <form id="login-form" class="login-box">
+      <div class="message error" id="login-error" role="alert"></div>
+      <p>
+        <label for="login-user">Username</label>
+        <input type="text" id="login-user" name="username" class="input" autocomplete="username" autocapitalize="none" required>
+      </p>
+      <p>
+        <label for="login-pass">Password</label>
+        <input type="password" id="login-pass" name="password" class="input" autocomplete="current-password" required>
+      </p>
+      <p class="submit"><button type="submit" class="button-primary button-large">Log In</button></p>
+    </form>
+    <p id="backtoblog"><a href="../">&larr; Back to Successful Marriage</a></p>
+  </div>
+</div>
+
+<!-- ============ MANAGER ============ -->
+<div id="app" hidden>
+
+  <div id="header">
+    <div class="inner">
+      <h1 id="site-title"><a href="#appointments">Successful Marriage</a> <small>Website Manager</small></h1>
+      <p id="user-info">
+        Logged in as <strong id="who-name"></strong>
+        <span class="sep">|</span> <a href="../" target="_blank" rel="noopener">View Site</a>
+        <span class="sep">|</span> <a href="#" id="logout">Log Out</a>
+      </p>
+    </div>
+  </div>
+
+  <div id="container">
+
+    <ul id="tabs">
+      <li><a href="#appointments" data-tab="appointments">Appointments <span class="update-count" id="new-count" hidden></span></a></li>
+      <li><a href="#teachings" data-tab="teachings">Teachings</a></li>
+      <li><a href="#pages" data-tab="pages">Edit Website</a></li>
+      <li><a href="#images" data-tab="images">Pictures</a></li>
+      <li><a href="#links" data-tab="links">Links</a></li>
+      <li><a href="#settings" data-tab="settings">Settings</a></li>
+    </ul>
+
+    <div id="content">
+
+      <!-- Appointments -->
+      <div class="section" id="tab-appointments" hidden>
+        <h2>Appointments <a href="/api/bookings.csv" class="add-new-h2">Download as Spreadsheet</a></h2>
+        <p class="description">These are the requests from the <a href="../book/" target="_blank" rel="noopener">booking page</a>. Reply by email to agree on a time, then change the status so you know it has been handled.</p>
+
+        <table class="calendar" id="week">
+          <caption>The next 7 days</caption>
+        </table>
+
+        <ul class="subsubsub" id="filters">
+          <li><a href="#" data-filter="new">Needs Reply <span class="count"></span></a> |</li>
+          <li><a href="#" data-filter="upcoming">Upcoming <span class="count"></span></a> |</li>
+          <li><a href="#" data-filter="all">All <span class="count"></span></a></li>
+        </ul>
+        <div class="message updated" id="day-note" hidden></div>
+
+        <table class="widefat bookings">
+          <thead>
+            <tr>
+              <th class="col-date">Date</th>
+              <th class="col-name">Name</th>
+              <th class="col-msg">Message &amp; Notes</th>
+              <th class="col-status">Status</th>
+              <th class="col-actions">Reply</th>
+            </tr>
+          </thead>
+          <tbody id="booking-list"></tbody>
+        </table>
+      </div>
+
+      <!-- Teachings -->
+      <div class="section" id="tab-teachings" hidden>
+        <h2>Teachings <a href="#" class="add-new-h2" id="teach-add">Add New</a></h2>
+        <p class="description">Videos, audio classes and articles for the <a href="../teachings/" target="_blank" rel="noopener">Teachings page</a>. The newest one is also named on the home page.</p>
+
+        <form id="teach-form" class="postbox teach-editor" hidden>
+          <h3 class="hndle" id="teach-form-title">Add New Teaching</h3>
+          <div class="inside">
+            <table class="form-table">
+              <tr>
+                <th scope="row">What kind?</th>
+                <td id="teach-types">
+                  <label><input type="radio" name="teach-type" value="video"> Video</label>
+                  <label><input type="radio" name="teach-type" value="audio"> Audio class</label>
+                  <label><input type="radio" name="teach-type" value="article"> Article</label>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><label for="teach-title">Title</label></th>
+                <td><input type="text" id="teach-title" class="large-text" maxlength="160" required></td>
+              </tr>
+              <tr>
+                <th scope="row"><label for="teach-date">Date</label></th>
+                <td>
+                  <input type="date" id="teach-date">
+                  <p class="description">The newest dates are shown first.</p>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><label for="teach-summary">Short description</label></th>
+                <td>
+                  <textarea id="teach-summary" class="large-text" rows="3" maxlength="600"></textarea>
+                  <p class="description">One or two sentences shown under the title. Optional.</p>
+                </td>
+              </tr>
+              <tr class="if-link">
+                <th scope="row"><label for="teach-url" id="teach-url-label">Link</label></th>
+                <td>
+                  <input type="url" id="teach-url" class="large-text" placeholder="https://">
+                  <p class="description" id="teach-url-help"></p>
+                  <p class="teach-check" id="teach-url-check" aria-live="polite"></p>
+                </td>
+              </tr>
+              <tr class="if-article">
+                <th scope="row"><label for="teach-body">Article text</label></th>
+                <td>
+                  <textarea id="teach-body" class="large-text" rows="14"></textarea>
+                  <p class="description">Leave an empty line between paragraphs.</p>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Show on website</th>
+                <td>
+                  <label class="inline"><input type="checkbox" id="teach-published" checked> Yes, show it on the Teachings page</label>
+                  <p class="description">Untick to keep it as a draft that only shows here.</p>
+                </td>
+              </tr>
+            </table>
+            <p class="submit">
+              <button type="submit" class="button-primary" id="teach-save">Save Teaching</button>
+              <button type="button" class="button" id="teach-cancel">Cancel</button>
+            </p>
+          </div>
+        </form>
+
+        <ul class="subsubsub" id="teach-filters">
+          <li><a href="#" data-kind="all">All <span class="count"></span></a> |</li>
+          <li><a href="#" data-kind="video">Videos <span class="count"></span></a> |</li>
+          <li><a href="#" data-kind="audio">Audio Classes <span class="count"></span></a> |</li>
+          <li><a href="#" data-kind="article">Articles <span class="count"></span></a></li>
+        </ul>
+
+        <table class="widefat teachings">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th class="col-type">Kind</th>
+              <th class="col-date">Date</th>
+              <th class="col-status">On Website</th>
+            </tr>
+          </thead>
+          <tbody id="teach-list"></tbody>
+        </table>
+      </div>
+
+      <!-- Edit Website -->
+      <div class="section" id="tab-pages" hidden>
+        <h2>Edit Website</h2>
+        <ul class="subsubsub" id="page-tabs"></ul>
+
+        <div class="toolbar">
+          <label for="width-select">View as:</label>
+          <select id="width-select">
+            <option value="full">Computer</option>
+            <option value="phone">Phone</option>
+          </select>
+          <span class="toolbar-right">
+            <span class="dirty-note" id="dirty-note" aria-live="polite"></span>
+            <button type="button" class="button" id="discard" disabled>Discard Changes</button>
+            <button type="button" class="button-primary" id="save" disabled>Save Changes</button>
+          </span>
+        </div>
+
+        <div class="editor">
+          <div class="frame-wrap" id="frame-wrap">
+            <iframe id="frame" title="The page you are editing"></iframe>
+          </div>
+          <div class="sidebar" id="inspector"></div>
+        </div>
+      </div>
+
+      <!-- Pictures -->
+      <div class="section" id="tab-images" hidden>
+        <h2>Pictures</h2>
+        <p class="description">Click <strong>Replace</strong> to upload a new picture. It will show everywhere the old one was used. Big photos are made smaller for you automatically.</p>
+        <div id="image-list"></div>
+      </div>
+
+      <!-- Links -->
+      <div class="section" id="tab-links" hidden>
+        <h2>Links</h2>
+        <p class="description">Change a web address here and every button that uses it is updated on every page.</p>
+        <table class="widefat links">
+          <thead>
+            <tr>
+              <th class="col-for">Used For</th>
+              <th>Web Address</th>
+              <th class="col-save"></th>
+            </tr>
+          </thead>
+          <tbody id="link-list"></tbody>
+        </table>
+      </div>
+
+      <!-- Settings -->
+      <div class="section" id="tab-settings" hidden>
+        <h2>Settings</h2>
+
+        <form id="availability-form">
+          <h3>Booking Days</h3>
+          <table class="form-table">
+            <tr>
+              <th scope="row">Open days</th>
+              <td>
+                <div id="weekdays"></div>
+                <p class="description">Visitors can only pick the ticked days.</p>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><label for="days-ahead">Book how far ahead</label></th>
+              <td><input type="number" id="days-ahead" class="small-text" min="1" max="60" required> days</td>
+            </tr>
+            <tr>
+              <th scope="row"><label for="blocked-dates">Days off</label></th>
+              <td>
+                <textarea id="blocked-dates" rows="3" cols="30" placeholder="2026-12-25"></textarea>
+                <p class="description">One date per line, written like 2026-12-25. <span id="tz-note"></span></p>
+              </td>
+            </tr>
+          </table>
+          <p class="submit"><button type="submit" class="button-primary">Save Changes</button></p>
+        </form>
+
+        <h3>Email Alerts</h3>
+        <div id="mail-status"></div>
+
+        <h3>Who Can Log In</h3>
+        <table class="widefat users">
+          <thead><tr><th>Username</th><th>Added</th><th></th></tr></thead>
+          <tbody id="user-list"></tbody>
+        </table>
+
+        <form id="user-form">
+          <h4>Add New Person</h4>
+          <table class="form-table">
+            <tr>
+              <th scope="row"><label for="new-user">Username</label></th>
+              <td><input type="text" id="new-user" class="regular-text" autocomplete="off" autocapitalize="none" required></td>
+            </tr>
+            <tr>
+              <th scope="row"><label for="new-pass">Password</label></th>
+              <td>
+                <input type="password" id="new-pass" class="regular-text" minlength="8" autocomplete="new-password" required>
+                <p class="description">At least 8 characters.</p>
+              </td>
+            </tr>
+          </table>
+          <p class="submit"><button type="submit" class="button">Add Person</button></p>
+        </form>
+
+        <form id="password-form">
+          <h3>Change My Password</h3>
+          <table class="form-table">
+            <tr>
+              <th scope="row"><label for="cur-pass">Current password</label></th>
+              <td><input type="password" id="cur-pass" class="regular-text" autocomplete="current-password" required></td>
+            </tr>
+            <tr>
+              <th scope="row"><label for="next-pass">New password</label></th>
+              <td>
+                <input type="password" id="next-pass" class="regular-text" minlength="8" autocomplete="new-password" required>
+                <p class="description">At least 8 characters.</p>
+              </td>
+            </tr>
+          </table>
+          <p class="submit"><button type="submit" class="button">Change Password</button></p>
+        </form>
+      </div>
+
+    </div><!-- /#content -->
+
+    <div id="footer">
+      <p><em>Thank you for keeping the website up to date.</em></p>
+      <p><a href="../" target="_blank" rel="noopener">rabbiashermelamed.com</a></p>
+    </div>
+
+  </div><!-- /#container -->
+</div><!-- /#app -->
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="file-pick" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+
+</body>
+</html>

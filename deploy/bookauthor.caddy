@@ -1,0 +1,30 @@
+# /etc/caddy/bookauthor.caddy on centrx (imported by /etc/caddy/Caddyfile).
+# Caddy gets the TLS certificates and redirects http to https by itself.
+# Check and apply: sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+
+rabbiashermelamed.com {
+	# Image uploads from the admin panel (the app itself allows up to 12 MiB)
+	request_body {
+		max_size 15MB
+	}
+
+	# Defence in depth: the app already refuses these paths
+	@hidden path /.*
+	respond @hidden 404
+
+	header {
+		# SAMEORIGIN, not DENY: the admin page editor shows the site in a same-origin iframe
+		X-Frame-Options SAMEORIGIN
+		Content-Security-Policy "frame-ancestors 'self'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Sends X-Forwarded-For / X-Forwarded-Proto / X-Forwarded-Host automatically
+	reverse_proxy 127.0.0.1:3010
+}
+
+www.rabbiashermelamed.com {
+	redir https://rabbiashermelamed.com{uri} permanent
+}

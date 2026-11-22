@@ -1,0 +1,28 @@
+# systemd unit for the Successful Marriage site on centrx.
+# Install: sudo cp /opt/bookauthor/deploy/bookauthor.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now bookauthor
+
+[Unit]
+Description=Successful Marriage website (rabbiashermelamed.com)
+After=network.target
+
+[Service]
+Type=simple
+User=bookauthor
+Group=bookauthor
+WorkingDirectory=/opt/bookauthor
+EnvironmentFile=/etc/bookauthor.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node server/server.js
+Restart=always
+RestartSec=3
+
+# The app only writes to DATA_DIR; the code and the rest of the system stay read-only.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/bookauthor
+
+[Install]
+WantedBy=multi-user.target

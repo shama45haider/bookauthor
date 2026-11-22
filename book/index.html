@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Book an Appointment | Successful Marriage by Rabbi Asher Melamed</title>
+  <meta name="description" content="Request an appointment with Rabbi Asher Melamed. Choose a day this week, leave your name, email and phone number, and we will email you to arrange a time.">
+  <meta name="author" content="Rabbi Asher Melamed">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#fbf7ee">
+  <link rel="canonical" href="https://rabbiashermelamed.com/book/">
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Successful Marriage by Rabbi Asher Melamed">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Book an Appointment with Rabbi Asher Melamed">
+  <meta property="og:description" content="Choose a day this week and we will email you to arrange a time.">
+  <meta property="og:url" content="https://rabbiashermelamed.com/book/">
+  <meta property="og:image" content="https://rabbiashermelamed.com/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Successful Marriage book cover by Rabbi Asher Melamed">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Book an Appointment with Rabbi Asher Melamed">
+  <meta name="twitter:description" content="Choose a day this week and we will email you to arrange a time.">
+  <meta name="twitter:image" content="https://rabbiashermelamed.com/images/og-image.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Frank+Ruhl+Libre:wght@500&family=Marcellus&family=Marcellus+SC&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../site.js" defer></script>
+  <script src="../booking.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../">Successful Marriage</a>
+      <nav class="nav" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../about/">About</a>
+        <a href="../endorsements/">Endorsements</a>
+        <a href="../faq/">FAQ</a>
+        <a href="../teachings/">Teachings</a>
+        <a href="../book/" aria-current="page">Appointments</a>
+        <a href="../buy/" class="nav-buy">Buy</a>
+      </nav>
+      <a class="btn btn-buy btn-sm header-buy" href="https://www.amazon.com/dp/B0HHD1KSD7" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7zm3 0V6a3 3 0 0 1 6 0v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        Buy on Amazon
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section page-top" id="book">
+      <div class="wrap narrow">
+        <p class="eyebrow center">Appointments</p>
+        <h1 class="section-title page-title center">Book an Appointment</h1>
+        <p class="section-intro center">Choose a day that works for you this week and leave your details. We will get back to you by email to arrange a time.</p>
+        <div class="ornament" aria-hidden="true"><span></span><i></i><span></span></div>
+
+        <form class="booking-form" id="booking-form" novalidate>
+          <fieldset class="booking-days">
+            <legend>Choose a day</legend>
+            <div class="date-grid" id="date-grid">
+              <p class="form-hint">Loading the available days…</p>
+            </div>
+          </fieldset>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="bk-name">Full name</label>
+              <input id="bk-name" name="name" autocomplete="name" maxlength="120" required>
+            </div>
+            <div class="field">
+              <label for="bk-email">Email</label>
+              <input id="bk-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+            </div>
+            <div class="field">
+              <label for="bk-phone">Phone number</label>
+              <input id="bk-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="bk-message">Anything you would like us to know <span class="optional">(optional)</span></label>
+            <textarea id="bk-message" name="message" rows="4" maxlength="2000"></textarea>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label for="bk-website">Leave this empty</label>
+            <input id="bk-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <p class="form-error" id="bk-error" role="alert"></p>
+          <button class="btn btn-primary btn-lg" type="submit">Request Appointment</button>
+          <p class="form-note">We will reply by email to confirm the time. Your details are only used to arrange your appointment.</p>
+        </form>
+
+        <div class="booking-done" id="booking-done" tabindex="-1" hidden>
+          <h2 class="sub-title">Thank you</h2>
+          <p>Your request has been received. We will get back to you by email shortly to confirm a time.</p>
+          <p><a class="text-link" href="../">Back to the home page</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="brand">Successful Marriage</p>
+      <p>A Clear Guide to Shalom Bayit According to the Torah <span aria-hidden="true">·</span> By Rabbi Asher Melamed</p>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="../">Home</a>
+        <a href="../about/">About</a>
+        <a href="../endorsements/">Endorsements</a>
+        <a href="../faq/">FAQ</a>
+        <a href="../teachings/">Teachings</a>
+        <a href="../book/" aria-current="page">Appointments</a>
+        <a href="../buy/">Buy</a>
+      </nav>
+      <p class="copyright">&copy; 2026 Rabbi Asher Melamed. Published by One Mind Works Inc.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
