@@ -239,6 +239,29 @@ a:hover { color: var(--blue-deep); }
 }
 .hero-grid > * { min-width: 0; }
 
+/* Quick links above the hero title: appointments, teachings, and the eBook (not out yet) */
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 28px;
+}
+.hero-links .btn { min-height: 42px; padding: 8px 14px; gap: 8px; font-size: 0.95rem; white-space: nowrap; }
+.btn-outline { background: rgba(255, 255, 255, 0.55); color: var(--blue); border-color: var(--blue); }
+.btn-outline:hover { background: var(--blue); color: #fff; transform: translateY(-2px); }
+.btn-soon { background: transparent; color: var(--muted); border: 1px dashed var(--gold); cursor: default; }
+.soon-tag {
+  font-family: var(--body);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+  background: var(--paper-deep);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+@media (max-width: 860px) { .hero-links { justify-content: center; } }
+
 .title { margin: 0 0 20px; font-weight: 400; }
 .title-main {
   display: block;
