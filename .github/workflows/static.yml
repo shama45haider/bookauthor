@@ -31,13 +31,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Pages can't run the Node server: fill in the Teachings list now and leave out
+      # the server code, deploy files and admin panel
+      - name: Build static copy
+        run: node server/build-static.js "$RUNNER_TEMP/site"
+        env:
+          DATA_DIR: ${{ runner.temp }}/data
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: ${{ runner.temp }}/site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

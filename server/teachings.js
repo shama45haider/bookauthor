@@ -1,13 +1,18 @@
 // Teachings: videos, audio classes and articles the owner adds in the admin panel.
 // Stored in DATA_DIR/teachings.json and rendered into the Teachings page and the
 // home page box on every request, so new items show up as soon as they are saved.
+// Until the first save, the starter list in server/seed/teachings.json is used.
 'use strict';
 
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const { readJSON, writeJSON } = require('./store');
 
 const TYPES = ['video', 'audio', 'article'];
-const all = () => readJSON('teachings.json', []);
+const SEED = path.join(__dirname, 'seed', 'teachings.json');
+const seed = () => { try { return JSON.parse(fs.readFileSync(SEED, 'utf8')); } catch (e) { return []; } };
+const all = () => readJSON('teachings.json', seed);
 const save = (list) => writeJSON('teachings.json', list);
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

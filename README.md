@@ -119,6 +119,9 @@ Other hosts (Render, Railway, Fly.io) work too: run `npm start`, put `DATA_DIR` 
 
 ## Notes and limits
 
+- The Teachings page starts with the videos in `server/seed/teachings.json`. The first time a teaching is added, changed or deleted in the admin panel, the whole list is saved to `DATA_DIR/teachings.json`, and the seed file is no longer used.
+- While the site is still on GitHub Pages, the workflow runs `node server/build-static.js` to fill the Teachings list into the static pages, because Pages can't run the server.
+
 - Each admin can edit everything. There are no roles.
 - Image replacement keeps each image's file name and format. Use a picture with the same shape as the original for the best fit.
 - The search-engine data inside `<script type="application/ld+json">` blocks and the `og:`/`twitter:` preview tags are not editable in the panel. Change those in the HTML.
