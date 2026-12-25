@@ -16,7 +16,7 @@ if (!process.argv[2]) {
 const out = path.resolve(process.argv[2]);
 
 // Server code, deploy files, saved data and the admin panel stay off the static copy
-const LEAVE_OUT = new Set(['.git', '.github', '.claude', 'node_modules', 'data', 'server', 'deploy', 'admin']);
+const LEAVE_OUT = new Set(['.git', '.github', '.claude', 'node_modules', 'data', 'server', 'deploy', 'portal']);
 const LEAVE_OUT_FILES = /^(package(-lock)?\.json|README\.md|\.env.*|\.gitignore)$/;
 
 fs.rmSync(out, { recursive: true, force: true });

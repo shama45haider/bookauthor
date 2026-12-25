@@ -123,6 +123,7 @@
     $$('#tabs a').forEach(function (a) { a.classList.toggle('is-on', a.dataset.tab === tab); });
     if (tab === 'pages') openPage(state.page);
     if (tab === 'images') loadImages();
+    if (tab === 'files') loadFiles();
     if (tab === 'links') loadLinks();
     if (tab === 'teachings') loadTeachings();
     if (tab === 'appointments') refreshBookings();
@@ -962,6 +963,179 @@
       });
     }).catch(oops);
   }
+
+  // ================= FILES (private storage) =================
+  var stored = { files: [], total: 0, maxFileSize: 0, chunkSize: 8 * 1024 * 1024, kind: 'all', q: '' };
+  var KIND_NAMES = { document: 'Document', audio: 'Audio', video: 'Video', image: 'Picture', other: 'File' };
+
+  function fmtSize(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return Math.round(n / 1024) + ' KB';
+    if (n < 1073741824) return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+  function fmtDay(iso) { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = crypto.getRandomValues(new Uint8Array(16));
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+
+  function loadFiles() {
+    return api('/files').then(function (r) {
+      stored = Object.assign(stored, r);
+      $('#drop-note').textContent = 'Any kind of file, up to ' + fmtSize(r.maxFileSize) + ' each. You can choose several at once.';
+      renderFiles();
+    }).catch(oops);
+  }
+
+  function renderFiles() {
+    var counts = { all: stored.files.length, document: 0, audio: 0, video: 0, image: 0, other: 0 };
+    stored.files.forEach(function (f) { counts[f.kind]++; });
+    $$('#file-filters a').forEach(function (a) {
+      a.classList.toggle('current', a.dataset.kind === stored.kind);
+      $('.count', a).textContent = '(' + counts[a.dataset.kind] + ')';
+    });
+    var q = stored.q.trim().toLowerCase();
+    var shown = stored.files.filter(function (f) {
+      return (stored.kind === 'all' || f.kind === stored.kind) && (!q || f.name.toLowerCase().indexOf(q) > -1);
+    });
+    $('#file-total').textContent = stored.files.length ? stored.files.length + (stored.files.length === 1 ? ' file' : ' files') + ', ' + fmtSize(stored.total) + ' in total' : '';
+    $('#file-list').innerHTML = shown.length ? shown.map(function (f) {
+      var base = '/api/files/' + f.id;
+      return '<tr data-id="' + f.id + '">' +
+        '<td data-label="Name"><span class="f-kind k-' + f.kind + '">' + KIND_NAMES[f.kind] + '</span><span class="f-name">' + esc(f.name) + '</span>' +
+          '<p class="f-by">Added by ' + esc(f.uploadedBy) + '</p></td>' +
+        '<td data-label="Size">' + fmtSize(f.size) + '</td>' +
+        '<td data-label="Added">' + esc(fmtDay(f.createdAt)) + '</td>' +
+        '<td>' + (f.inline ? '<button class="linkish" type="button" data-open>Open</button> | ' : '') +
+          '<a href="' + base + '/download">Download</a> | ' +
+          '<button class="linkish" type="button" data-rename>Rename</button> | ' +
+          '<button class="linkish delete" type="button" data-delete>Delete</button></td></tr>';
+    }).join('') : '<tr><td class="empty" colspan="4">' + (stored.files.length ? 'No files match.' : 'Nothing stored yet. Drop a file above to begin.') + '</td></tr>';
+  }
+
+  function fileById(id) { return stored.files.filter(function (f) { return f.id === id; })[0]; }
+
+  $('#file-list').addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    var row = e.target.closest('tr[data-id]');
+    if (!btn || !row) return;
+    var f = fileById(row.dataset.id);
+    if (!f) return;
+    if (btn.hasAttribute('data-open')) openPreview(f);
+    if (btn.hasAttribute('data-rename')) {
+      var name = prompt('New name for this file:', f.name);
+      if (name == null || !name.trim() || name.trim() === f.name) return;
+      api('/files/' + f.id, { method: 'PATCH', body: { name: name.trim() } })
+        .then(function () { toast('Renamed.'); return loadFiles(); }).catch(oops);
+    }
+    if (btn.hasAttribute('data-delete')) {
+      if (!confirm('Delete "' + f.name + '" for good? This cannot be undone.')) return;
+      api('/files/' + f.id, { method: 'DELETE' })
+        .then(function () { closePreview(); toast('File deleted.'); return loadFiles(); }).catch(oops);
+    }
+  });
+  $('#file-filters').addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-kind]');
+    if (!a) return;
+    e.preventDefault();
+    stored.kind = a.dataset.kind;
+    renderFiles();
+  });
+  $('#file-q').addEventListener('input', function () { stored.q = this.value; renderFiles(); });
+
+  function openPreview(f) {
+    var src = '/api/files/' + f.id + '/view';
+    var body = f.kind === 'image' ? '<img src="' + src + '" alt="' + esc(f.name) + '">' :
+      f.kind === 'audio' ? '<audio controls autoplay src="' + src + '"></audio>' :
+      f.kind === 'video' ? '<video controls autoplay src="' + src + '"></video>' :
+      '<iframe src="' + src + '" title="' + esc(f.name) + '"></iframe>';
+    $('#preview-name').textContent = f.name;
+    $('#preview-body').innerHTML = body;
+    $('#preview').hidden = false;
+    $('#preview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function closePreview() { $('#preview').hidden = true; $('#preview-body').innerHTML = ''; }
+  $('#preview-close').addEventListener('click', closePreview);
+
+  // ---- uploading: files go up one at a time, in pieces, so big videos work ----
+  var queue = [];
+  var uploading = false;
+
+  function addUploads(fileList) {
+    Array.prototype.forEach.call(fileList, function (file) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="u-state">Waiting</span><span class="u-name"></span><div class="u-bar"><span></span></div>';
+      $('.u-name', li).textContent = file.name;
+      $('#uploads').appendChild(li);
+      queue.push({ file: file, li: li });
+    });
+    if (!uploading) runQueue();
+  }
+
+  function runQueue() {
+    var job = queue.shift();
+    if (!job) { uploading = false; return; }
+    uploading = true;
+    uploadOne(job.file, job.li).then(function () {
+      job.li.classList.add('is-done');
+      $('.u-state', job.li).textContent = 'Saved';
+      $('.u-bar span', job.li).style.width = '100%';
+      setTimeout(function () { if (job.li.parentNode) job.li.parentNode.removeChild(job.li); }, 6000);
+    }).catch(function (err) {
+      job.li.classList.add('is-bad');
+      $('.u-state', job.li).textContent = err.message;
+    }).then(function () { return loadFiles(); }).then(runQueue, runQueue);
+  }
+
+  function uploadOne(file, li) {
+    var bar = $('.u-bar span', li), label = $('.u-state', li);
+    if (!file.size) return Promise.reject(new Error('This file is empty.'));
+    if (stored.maxFileSize && file.size > stored.maxFileSize) return Promise.reject(new Error('Too large (limit ' + fmtSize(stored.maxFileSize) + ').'));
+    var id = uuid(), offset = 0, tries = 0;
+    function next() {
+      if (offset >= file.size) return Promise.resolve();
+      var end = Math.min(offset + stored.chunkSize, file.size);
+      var url = '/api/files/upload?id=' + id + '&name=' + encodeURIComponent(file.name) + '&total=' + file.size + '&offset=' + offset;
+      return fetch(url, { method: 'POST', headers: { 'X-CMS': '1', 'Content-Type': 'application/octet-stream' }, body: file.slice(offset, end), credentials: 'same-origin' })
+        .then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (res.status === 401) { showLogin(); throw new Error('Please log in again.'); }
+            if (res.status === 409 && typeof data.received === 'number' && tries < 3) { tries++; offset = data.received; return next(); }
+            if (!res.ok) throw new Error(data.error || (res.status === 413 ? 'Too large for the server.' : 'Upload failed.'));
+            tries = 0;
+            offset = data.done ? file.size : data.received;
+            var pct = Math.round(offset / file.size * 100);
+            bar.style.width = pct + '%';
+            label.textContent = pct + '%';
+            return next();
+          });
+        }, function () {
+          if (tries++ < 3) return new Promise(function (r) { setTimeout(r, 1500 * tries); }).then(next);
+          throw new Error('Connection lost. Please try again.');
+        });
+    }
+    label.textContent = '0%';
+    return next();
+  }
+
+  $('#drop').addEventListener('click', function () { $('#store-pick').click(); });
+  $('#files-add').addEventListener('click', function (e) { e.preventDefault(); $('#store-pick').click(); });
+  $('#drop').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#store-pick').click(); } });
+  $('#store-pick').addEventListener('change', function () { addUploads(this.files); this.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    $('#drop').addEventListener(ev, function (e) { e.preventDefault(); this.classList.add('is-over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    $('#drop').addEventListener(ev, function (e) { e.preventDefault(); this.classList.remove('is-over'); });
+  });
+  $('#drop').addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) addUploads(e.dataTransfer.files); });
+  window.addEventListener('beforeunload', function (e) {
+    if (uploading) { e.preventDefault(); e.returnValue = ''; }
+  });
 
   // ================= LINKS =================
   function linkName(href) {

@@ -54,6 +54,7 @@
       <li><a href="#appointments" data-tab="appointments">Appointments <span class="update-count" id="new-count" hidden></span></a></li>
       <li><a href="#teachings" data-tab="teachings">Teachings</a></li>
       <li><a href="#pages" data-tab="pages">Edit Website</a></li>
+      <li><a href="#files" data-tab="files">Files</a></li>
       <li><a href="#images" data-tab="images">Pictures</a></li>
       <li><a href="#links" data-tab="links">Links</a></li>
       <li><a href="#settings" data-tab="settings">Settings</a></li>
@@ -202,6 +203,49 @@
         </div>
       </div>
 
+      <!-- Files -->
+      <div class="section" id="tab-files" hidden>
+        <h2>Files <a href="#" class="add-new-h2" id="files-add">Upload Files</a></h2>
+        <p class="description">Private online storage for important documents, recordings and videos. Only people who can log in here can see these files. They are never shown on the website.</p>
+
+        <div id="drop" class="dropzone" tabindex="0" role="button" aria-label="Choose files to upload, or drop them here">
+          <strong>Drop files here</strong> or <u>click to choose them</u>
+          <span class="drop-note" id="drop-note"></span>
+        </div>
+        <ul id="uploads" class="uploads" aria-live="polite"></ul>
+
+        <ul class="subsubsub" id="file-filters">
+          <li><a href="#" data-kind="all">All <span class="count"></span></a> |</li>
+          <li><a href="#" data-kind="document">Documents <span class="count"></span></a> |</li>
+          <li><a href="#" data-kind="audio">Audio <span class="count"></span></a> |</li>
+          <li><a href="#" data-kind="video">Videos <span class="count"></span></a> |</li>
+          <li><a href="#" data-kind="image">Pictures <span class="count"></span></a> |</li>
+          <li><a href="#" data-kind="other">Other <span class="count"></span></a></li>
+        </ul>
+        <p class="file-search">
+          <label for="file-q" class="screen-reader">Search files</label>
+          <input type="search" id="file-q" class="regular-text" placeholder="Search by name">
+          <span class="description" id="file-total"></span>
+        </p>
+
+        <table class="widefat stored-files">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th class="col-size">Size</th>
+              <th class="col-date">Added</th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="file-list"></tbody>
+        </table>
+
+        <div id="preview" class="preview-pane" hidden>
+          <p class="preview-bar"><strong id="preview-name"></strong> <button type="button" class="button button-small" id="preview-close">Close</button></p>
+          <div id="preview-body"></div>
+        </div>
+      </div>
+
       <!-- Pictures -->
       <div class="section" id="tab-images" hidden>
         <h2>Pictures</h2>
@@ -312,6 +356,7 @@
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <input type="file" id="file-pick" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+<input type="file" id="store-pick" multiple hidden>
 
 </body>
 </html>

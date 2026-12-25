@@ -3,7 +3,8 @@
 # Check and apply: sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
 
 rabbiashermelamed.com {
-	# Image uploads from the admin panel (the app itself allows up to 12 MiB)
+	# Uploads from the admin panel. The app takes images up to 12 MiB, and Files uploads
+	# arrive in 8 MiB pieces, so large videos still fit under this cap
 	request_body {
 		max_size 15MB
 	}

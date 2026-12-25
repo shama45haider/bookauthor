@@ -1,5 +1,5 @@
 // Web server for the book site: serves the pages (with the admin's edits applied),
-// the admin panel at /admin/, and a small JSON API for content, images and bookings.
+// the admin panel at /portal/, and a small JSON API for content, images and bookings.
 'use strict';
 
 require('./env').loadEnvFile();
@@ -13,6 +13,7 @@ const { ROOT, DATA_DIR, readJSON, writeJSON, users, checkPassword, makeSession, 
 const html = require('./html');
 const mail = require('./mail');
 const teachings = require('./teachings');
+const files = require('./files');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || undefined; // 127.0.0.1 behind a reverse proxy
@@ -109,7 +110,7 @@ async function readJSONBody(req) {
 function listPages() {
   const pages = [{ path: '/', file: path.join(ROOT, 'index.html') }];
   for (const d of fs.readdirSync(ROOT, { withFileTypes: true })) {
-    if (!d.isDirectory() || d.name.startsWith('.') || PRIVATE_TOP.has(d.name.toLowerCase()) || d.name === 'admin' || d.name === 'images') continue;
+    if (!d.isDirectory() || d.name.startsWith('.') || PRIVATE_TOP.has(d.name.toLowerCase()) || d.name === 'portal' || d.name === 'images') continue;
     const file = path.join(ROOT, d.name, 'index.html');
     if (fs.existsSync(file)) pages.push({ path: `/${d.name}/`, file });
   }
@@ -328,6 +329,28 @@ async function api(req, res, url) {
   }
   if (tm && method === 'DELETE') return teachings.remove(tm[1]) ? json(res, 200, { ok: true }) : fail(res, 404, 'That teaching was not found.');
 
+  // ---- private file storage ----
+  if (route === '/files' && method === 'GET') return json(res, 200, files.list());
+  if (route === '/files/upload' && method === 'POST') {
+    const q = url.searchParams;
+    const buf = await readBody(req, files.MAX_CHUNK);
+    const r = files.addChunk({ id: q.get('id'), name: q.get('name'), total: Number(q.get('total')), offset: Number(q.get('offset')), buf, user: user.username });
+    if (r.error) return json(res, r.status, { error: r.error, received: r.received });
+    return json(res, r.done ? 201 : 200, r);
+  }
+  const fm = route.match(/^\/files\/([0-9a-f-]{36})(?:\/(download|view))?$/);
+  if (fm && (method === 'GET' || method === 'HEAD') && fm[2]) {
+    const f = files.find(fm[1]);
+    return f ? files.serve(req, res, f, fm[2] === 'view') : fail(res, 404, 'That file was not found.');
+  }
+  if (fm && !fm[2] && method === 'PATCH') {
+    const b = await readJSONBody(req);
+    if (!clean(b.name, 200)) return fail(res, 400, 'Please type a name.');
+    const f = files.rename(fm[1], b.name);
+    return f ? json(res, 200, f) : fail(res, 404, 'That file was not found.');
+  }
+  if (fm && !fm[2] && method === 'DELETE') return files.remove(fm[1]) ? json(res, 200, { ok: true }) : fail(res, 404, 'That file was not found.');
+
   if (route === '/users' && method === 'GET') return json(res, 200, users.all().map((u) => ({ username: u.username, createdAt: u.createdAt })));
   if (route === '/users' && method === 'POST') {
     const b = await readJSONBody(req);
@@ -377,6 +400,8 @@ function serveStatic(req, res, url) {
   let rel;
   try { rel = decodeURIComponent(url.pathname); } catch (e) { return send(res, 400, 'Bad request'); }
   const parts = rel.split('/').filter(Boolean);
+  // The admin panel used to live at /admin/
+  if (parts[0] && parts[0].toLowerCase() === 'admin') return send(res, 301, null, { Location: '/portal/' + parts.slice(1).join('/') + (rel.endsWith('/') && parts.length > 1 ? '/' : '') + url.search });
   if (parts.some((p) => p.startsWith('.') || p.includes('\\')) || (parts[0] && PRIVATE_TOP.has(parts[0].toLowerCase()))) return notFound(res);
   let file = path.join(ROOT, ...parts);
   if (!file.startsWith(ROOT)) return notFound(res);
@@ -395,7 +420,7 @@ function serveStatic(req, res, url) {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return notFound(res);
 
   // Site pages get the saved edits applied; the admin's own files are served as-is
-  if (ext === '.html' && parts[0] !== 'admin') {
+  if (ext === '.html' && parts[0] !== 'portal') {
     const pagePath = '/' + path.relative(ROOT, file).split(path.sep).join('/').replace(/index\.html$/, '');
     const edit = url.searchParams.get('cms-edit') === '1' && currentUser(req);
     let page = html.render(file, pagePath, getContent(), { edit: !!edit });
@@ -424,6 +449,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Site running at http://${HOST || 'localhost'}:${PORT}  (admin: /admin/)`);
+  console.log(`Site running at http://${HOST || 'localhost'}:${PORT}  (admin: /portal/)`);
   console.log(`Data folder: ${DATA_DIR}`);
 });
