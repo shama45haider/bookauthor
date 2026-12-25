@@ -19,6 +19,10 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || undefined; // 127.0.0.1 behind a reverse proxy
 const TIMEZONE = process.env.TIMEZONE || 'America/New_York';
 const TRUST_PROXY = /^(1|true|yes)$/i.test(process.env.TRUST_PROXY || '');
+// Optional: serve the admin panel from its own hostname (for example panel.example.com).
+// Leave PANEL_HOST empty to keep the panel at /portal/ on the same host as the site.
+const PANEL_HOST = (process.env.PANEL_HOST || '').trim().toLowerCase();
+const SITE_URL = (process.env.SITE_URL || (PANEL_HOST ? 'https://' + PANEL_HOST.replace(/^panel\./, '') : '')).trim().replace(/\/+$/, '');
 const MEDIA_DIR = path.join(DATA_DIR, 'media');
 const IMAGE_TYPES = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif' };
 const MIME = {
@@ -75,6 +79,11 @@ const isHttps = (req) => req.socket.encrypted || (TRUST_PROXY && String(req.head
 function sessionCookie(req, value, maxAge) {
   return `sm_admin=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${isHttps(req) ? '; Secure' : ''}`;
 }
+function hostOf(req) {
+  const h = (TRUST_PROXY && req.headers['x-forwarded-host']) || req.headers.host || '';
+  return String(h).split(',')[0].trim().toLowerCase().replace(/:\d+$/, '');
+}
+const onPanelHost = (req) => !PANEL_HOST || hostOf(req) === PANEL_HOST;
 const currentUser = (req) => readSession(cookies(req).sm_admin);
 
 function send(res, status, body, headers = {}) {
@@ -196,6 +205,9 @@ async function api(req, res, url) {
     return json(res, 201, { ok: true });
   }
 
+  // With a separate panel hostname, logging in and everything below only work there
+  if (!onPanelHost(req)) return fail(res, 404, 'Not found');
+
   if (route === '/login' && method === 'POST') {
     const ip = clientIp(req);
     if (limited('login', ip, 10, 15 * 6e4)) return fail(res, 429, 'Too many attempts. Try again in 15 minutes.');
@@ -211,7 +223,7 @@ async function api(req, res, url) {
   if (!user) return fail(res, 401, 'Please log in.');
   if (method !== 'GET' && req.headers['x-cms'] !== '1') return fail(res, 403, 'Missing X-CMS header.');
 
-  if (route === '/session' && method === 'GET') return json(res, 200, { username: user.username, mail: mail.configured() });
+  if (route === '/session' && method === 'GET') return json(res, 200, { username: user.username, mail: mail.configured(), site: SITE_URL });
 
   if (route === '/pages' && method === 'GET') {
     const content = getContent();
@@ -400,6 +412,15 @@ function serveStatic(req, res, url) {
   let rel;
   try { rel = decodeURIComponent(url.pathname); } catch (e) { return send(res, 400, 'Bad request'); }
   const parts = rel.split('/').filter(Boolean);
+  if (PANEL_HOST) {
+    if (onPanelHost(req)) {
+      // The editor shows site pages in a frame (?cms-edit=1), so only a plain / goes to the panel
+      if (url.pathname === '/' && !url.searchParams.has('cms-edit')) return send(res, 302, null, { Location: '/portal/' });
+      if (url.pathname === '/robots.txt') return send(res, 200, 'User-agent: *\nDisallow: /\n', { 'Content-Type': 'text/plain; charset=utf-8' });
+    } else if (parts[0] && /^(portal|admin)$/i.test(parts[0])) {
+      return send(res, 302, null, { Location: (isHttps(req) ? 'https' : 'http') + '://' + PANEL_HOST + '/portal/' });
+    }
+  }
   // The admin panel used to live at /admin/
   if (parts[0] && parts[0].toLowerCase() === 'admin') return send(res, 301, null, { Location: '/portal/' + parts.slice(1).join('/') + (rel.endsWith('/') && parts.length > 1 ? '/' : '') + url.search });
   if (parts.some((p) => p.startsWith('.') || p.includes('\\')) || (parts[0] && PRIVATE_TOP.has(parts[0].toLowerCase()))) return notFound(res);
@@ -429,6 +450,11 @@ function serveStatic(req, res, url) {
     const body = Buffer.from(page);
     return sendMaybeGzip(req, res, body, ext, { 'Content-Type': MIME[ext], 'Cache-Control': edit ? 'no-store' : 'no-cache' });
   }
+  // On its own hostname the panel's links back to the site point at the real site
+  if (PANEL_HOST && ext === '.html' && parts[0] === 'portal') {
+    const page = fs.readFileSync(file, 'utf8').split('href="../').join('href="' + SITE_URL + '/');
+    return sendMaybeGzip(req, res, Buffer.from(page), ext, { 'Content-Type': MIME[ext], 'Cache-Control': 'no-cache' });
+  }
   return serveFile(req, res, file, ext);
 }
 
@@ -438,6 +464,7 @@ function notFound(res) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (PANEL_HOST && onPanelHost(req)) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   try {
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
@@ -449,6 +476,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Site running at http://${HOST || 'localhost'}:${PORT}  (admin: /portal/)`);
+  console.log(`Site running at http://${HOST || 'localhost'}:${PORT}  (admin: ${PANEL_HOST ? 'https://' + PANEL_HOST + '/portal/' : '/portal/'})`);
   console.log(`Data folder: ${DATA_DIR}`);
 });

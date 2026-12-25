@@ -2,7 +2,7 @@
 
 The public site is the same static HTML as before (`index.html`, `about/`, `endorsements/`, `faq/`, `buy/`), plus new `book/` and `teachings/` pages. A small Node server serves it and adds:
 
-- **Admin panel** at `/portal/`. Sign in, then:
+- **Admin panel** at `/portal/` (on the live site, https://panel.rabbiashermelamed.com/portal/). Sign in, then:
   - **Edit pages**: click any text on a page and type, or click a picture to replace it or change its description. Text that appears on several pages (menu, footer, "Buy on Amazon") changes everywhere at once. You can also edit each page's title and search description.
   - **Images**: replace any image on the site. Big photos are resized to fit automatically. "Restore original" puts the old image back.
   - **Links**: change a web address (for example the Amazon link) once, and every button that uses it updates.
@@ -87,7 +87,8 @@ curl -sI http://127.0.0.1:3010/ | head -n 1     # expect HTTP/1.1 200 OK
 sudo journalctl -u bookauthor -n 30              # shows "Created admin user ..." on first start
 ```
 
-**4. Caddy and HTTPS.** This replaces the static `file_server` site with a proxy to the app. Caddy gets the certificates itself once `rabbiashermelamed.com` and `www` point at centrx.
+**4. Caddy and HTTPS.** This replaces the static `file_server` site with a proxy to the app. Caddy gets the certificates itself once the DNS record for the name it serves points at centrx. Right now the Caddy file serves only `panel.rabbiashermelamed.com`, because the main site is still on GitHub Pages; when that moves to centrx, add `rabbiashermelamed.com, www.rabbiashermelamed.com` to the site address line.
+
 
 ```
 sudo cp /opt/bookauthor/deploy/bookauthor.caddy /etc/caddy/bookauthor.caddy
@@ -95,7 +96,9 @@ sudo caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```
 
-Then sign in at https://rabbiashermelamed.com/portal/.
+**5. Panel address.** The admin panel is served from its own hostname, https://panel.rabbiashermelamed.com/portal/ (set by `PANEL_HOST` in `/etc/bookauthor.env`). Before reloading Caddy, add a DNS record for it at the domain registrar, the same as for the main site: an **A** record with host `panel` pointing at centrx's IP address (or a CNAME to `rabbiashermelamed.com`). The Caddy file already lists both names, so the certificate is issued automatically. Visiting `/portal/` or `/admin/` on the main site forwards to the panel address, and logging in only works there; the booking form on the main site is unaffected. Locally, leave `PANEL_HOST` unset and use http://localhost:3000/portal/.
+
+Then sign in at https://panel.rabbiashermelamed.com/portal/.
 
 **Updating** after new commits are pushed:
 

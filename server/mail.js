@@ -45,7 +45,7 @@ async function bookingReceived(b) {
         `Phone:   ${b.phone}`,
         b.message ? `Message: ${b.message}` : '',
         '',
-        'Reply to this email to answer them directly, or open the admin dashboard.',
+        'Reply to this email to answer them directly, or open the admin dashboard' + (process.env.PANEL_HOST ? ': https://' + process.env.PANEL_HOST.trim() + '/portal/' : '.'),
       ].join('\n'),
     }));
   }

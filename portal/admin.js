@@ -31,6 +31,7 @@
 
   var state = {
     user: null,
+    site: '', // the public site's address when the panel has its own hostname
     pages: [],
     keyCounts: {},
     content: { text: {}, alt: {}, meta: {}, links: {} },
@@ -98,6 +99,7 @@
   function start() {
     api('/session').then(function (s) {
       state.user = s.username;
+      state.site = s.site || '';
       $('#who-name').textContent = s.username;
       $('#login').hidden = true;
       $('#app').hidden = false;
@@ -342,7 +344,7 @@
         '<td data-label="Title"><a href="#" class="t-title" data-edit>' + esc(t.title) + '</a>' +
           (t.summary ? '<p class="t-sum">' + esc(t.summary) + '</p>' : '') +
           '<div class="row-actions"><button type="button" class="linkish" data-edit>Edit</button> | ' +
-          (t.published ? '<a href="../teachings/#' + esc(t.slug) + '" target="_blank" rel="noopener">View on Website</a> | ' : '') +
+          (t.published ? '<a href="' + (state.site ? state.site + '/' : '../') + 'teachings/#' + esc(t.slug) + '" target="_blank" rel="noopener">View on Website</a> | ' : '') +
           '<button type="button" class="linkish delete" data-delete>Delete</button></div></td>' +
         '<td data-label="Kind">' + esc(KINDS[t.type]) + '</td>' +
         '<td data-label="Date">' + esc(asDate(t.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })) + '</td>' +

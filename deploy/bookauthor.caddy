@@ -2,7 +2,13 @@
 # Caddy gets the TLS certificates and redirects http to https by itself.
 # Check and apply: sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
 
-rabbiashermelamed.com {
+# The admin panel lives on panel.rabbiashermelamed.com (same app, see PANEL_HOST in the env file).
+# Caddy gets the certificate once the DNS A record for "panel" points at centrx.
+#
+# The main site rabbiashermelamed.com is still on GitHub Pages, so it is NOT listed here:
+# Caddy could not get a certificate for it. When its DNS moves to centrx, change the line
+# below to:  rabbiashermelamed.com, www.rabbiashermelamed.com, panel.rabbiashermelamed.com {
+panel.rabbiashermelamed.com {
 	# Uploads from the admin panel. The app takes images up to 12 MiB, and Files uploads
 	# arrive in 8 MiB pieces, so large videos still fit under this cap
 	request_body {
