@@ -8,7 +8,7 @@ The public site is the same static HTML as before (`index.html`, `about/`, `endo
   - **Links**: change a web address (for example the Amazon link) once, and every button that uses it updates.
   - **Appointments**: requests from `/book/`. Reply by email, set a status (New, Contacted, Confirmed, Done, Cancelled), add private notes, or download a CSV.
   - **Teachings**: add videos (YouTube or Vimeo links play on the page), audio classes (MP3 links get a player, other links get a Listen button) and articles. Each can be shown or kept as a draft. The newest one is named in the Teachings box on the home page.
-  - **Files**: private online storage for documents, audio, video, pictures and anything else. Drag files in (several at once, up to 5 GB each by default; change with `MAX_FILE_MB`), then open, download, rename or delete them. Only logged-in admins can see them; they are never part of the public site.
+  - **Storage**: private online storage for documents, audio, video, pictures and anything else. Drag files in (several at once, up to 5 GB each by default; change with `MAX_FILE_MB`), then open, download, rename or delete them. Only logged-in admins can see them; they are never part of the public site.
   - **Settings**: which weekdays can be booked, how far ahead, days off, and admin logins.
 - **Booking page** at `/book/`: visitors pick a day in the coming week and leave their name, email, phone and an optional message.
 - **Teachings page** at `/teachings/`: videos, audio classes and articles in their own sections, newest first. A type with nothing in it yet is hidden. `teachings/#some-title` links straight to one item (and opens an article).

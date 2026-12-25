@@ -123,7 +123,7 @@
     $$('#tabs a').forEach(function (a) { a.classList.toggle('is-on', a.dataset.tab === tab); });
     if (tab === 'pages') openPage(state.page);
     if (tab === 'images') loadImages();
-    if (tab === 'files') loadFiles();
+    if (tab === 'storage') loadFiles();
     if (tab === 'links') loadLinks();
     if (tab === 'teachings') loadTeachings();
     if (tab === 'appointments') refreshBookings();
